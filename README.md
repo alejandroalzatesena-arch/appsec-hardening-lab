@@ -22,7 +22,7 @@ La prueba automatizada se ejecutó con Docker Compose y validó los 5 controles:
 | 4 | JWT sin validación estricta/expiración corta | ✅ PASS | vulnerable acepta token forjado/sin `exp`; hardened `401` + TTL 15m |
 | 5 | Falta de headers y stack traces | ✅ PASS | vulnerable filtra stack; hardened headers seguros + error genérico |
 
-Ver reporte generado: [`reports/verification-results.md`](./reports/verification-results.md).
+Reporte generado por la prueba: [`reports/verification-results.md`](./reports/verification-results.md) (se crea/actualiza al ejecutar el verificador; está ignorado por git).
 
 ## Hallazgos incluidos (exactamente 5)
 
@@ -142,3 +142,4 @@ curl -i http://127.0.0.1:3002/api/boom
 ## Licencia / propósito
 
 Material educativo para práctica de hardening en entorno controlado.
+
