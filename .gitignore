@@ -1,0 +1,7 @@
+node_modules/
+*.db
+*.db-shm
+*.db-wal
+npm-debug.log*
+reports/verification-results.md
+.DS_Store

@@ -1,0 +1,64 @@
+name: appsec-hardening-lab
+
+# Uso exclusivo en local / educativo. No publicar en redes compartidas.
+
+services:
+  vulnerable-api:
+    build:
+      context: ./vulnerable-api
+    image: appsec-lab/vulnerable-api:local
+    container_name: appsec-lab-vulnerable
+    environment:
+      NODE_ENV: development
+      PORT: "3000"
+      VULN_JWT_SECRET: ${VULN_JWT_SECRET:-secret}
+    ports:
+      - "127.0.0.1:${VULN_HOST_PORT:-3001}:3000"
+    networks:
+      - appsec-lab
+
+  hardened-api:
+    build:
+      context: ./hardened-api
+    image: appsec-lab/hardened-api:local
+    container_name: appsec-lab-hardened
+    environment:
+      NODE_ENV: production
+      PORT: "3000"
+      JWT_SECRET: ${HARDENED_JWT_SECRET:?Definir HARDENED_JWT_SECRET en .env (minimo 32 caracteres)}
+      JWT_ISSUER: ${JWT_ISSUER:-appsec-hardening-lab}
+      JWT_AUDIENCE: ${JWT_AUDIENCE:-appsec-lab-client}
+      JWT_EXPIRES_IN: ${JWT_EXPIRES_IN:-15m}
+      CORS_ALLOWED_ORIGINS: ${CORS_ALLOWED_ORIGINS:-http://localhost:3000,http://127.0.0.1:3000}
+    ports:
+      - "127.0.0.1:${HARDENED_HOST_PORT:-3002}:3000"
+    networks:
+      - appsec-lab
+
+  verify:
+    image: node:20-bookworm-slim
+    container_name: appsec-lab-verify
+    profiles:
+      - verify
+    depends_on:
+      - vulnerable-api
+      - hardened-api
+    environment:
+      VULN_URL: http://vulnerable-api:3000
+      HARDENED_URL: http://hardened-api:3000
+      VULN_JWT_SECRET: ${VULN_JWT_SECRET:-secret}
+      HARDENED_JWT_SECRET: ${HARDENED_JWT_SECRET:?Definir HARDENED_JWT_SECRET en .env}
+      JWT_ISSUER: ${JWT_ISSUER:-appsec-hardening-lab}
+      JWT_AUDIENCE: ${JWT_AUDIENCE:-appsec-lab-client}
+      REPORT_PATH: /reports/verification-results.md
+    volumes:
+      - ./scripts:/scripts:ro
+      - ./reports:/reports
+    working_dir: /scripts
+    entrypoint: ["node", "/scripts/verify.js"]
+    networks:
+      - appsec-lab
+
+networks:
+  appsec-lab:
+    driver: bridge
